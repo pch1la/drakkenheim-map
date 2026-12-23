@@ -2,7 +2,7 @@
   "id": "drakkenheim-map",
   "title": "Drakkenheim Tactical Map — Тактическая карта",
   "description": "Интерактивная тактическая карта-планшет для Dungeons of Drakkenheim (Foundry v14): 3 вкладки карт с FilePicker, зум и панорамирование, пины игроков и скрытые пины ГМа с библиотекой 21 локации, рисование маршрутов рейда, режим День/Ночь и рисуемый слой Дымки с синхронизацией в реальном времени.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
