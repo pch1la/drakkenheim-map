@@ -1,0 +1,32 @@
+<div class="dm-dialog-wrap">
+  <p class="dm-muted" style="margin-top:0;">
+    Укажите локальные изображения карт через Foundry FilePicker (.webp, .jpg, .png). Все пины, маршруты и Дымка привязаны к относительным координатам (0.0–1.0) и сохранят точное положение при смене разрешения файла.
+  </p>
+
+  <div class="dm-img-rows">
+    {{#each fields}}
+    <div class="dm-img-row">
+      <div class="dm-img-thumb">
+        <img src="{{this.value}}" alt="" onerror="this.style.opacity='0.15'">
+      </div>
+      <div class="dm-img-fields">
+        <label>{{this.label}}</label>
+        <div class="dm-img-input-line">
+          <input type="text" name="{{this.key}}" value="{{this.value}}" placeholder="{{this.placeholder}}">
+          <button type="button" class="dm-btn btn-subtle" data-action="browse" data-target="{{this.key}}" title="Выбрать файл (FilePicker)">
+            <i class="fa-solid fa-folder-open"></i>
+          </button>
+        </div>
+        <div class="dm-muted">{{this.hint}}</div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="dm-dialog-foot">
+    <button type="button" class="dm-btn btn-subtle" data-action="cancel">Отмена</button>
+    <button type="button" class="dm-btn btn-gold" data-action="save">
+      <i class="fa-solid fa-floppy-disk"></i> Сохранить пути карт
+    </button>
+  </div>
+</div>

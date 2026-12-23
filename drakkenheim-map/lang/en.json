@@ -1,0 +1,68 @@
+{
+  "DRAKKENHEIM_MAP": {
+    "Title": "Drakkenheim Tactical Map",
+    "ControlTitle": "Drakkenheim Tactical Map",
+    "FloatingLabel": "Map",
+    "Tabs": {
+      "drakkenheim": "Drakkenheim",
+      "emberwood": "Emberwood Village",
+      "outskirts": "Outskirts"
+    },
+    "Tools": {
+      "View": "Pan / View",
+      "Pin": "Place Pin",
+      "Routes": "Routes",
+      "Haze": "Haze Layer",
+      "Library": "Locations (21)",
+      "Images": "Maps",
+      "Backup": "JSON"
+    },
+    "Time": {
+      "Day": "Day",
+      "Night": "Night Raid"
+    },
+    "Layers": {
+      "Pins": "Pins",
+      "Routes": "Routes",
+      "Haze": "Haze",
+      "Party": "Party"
+    },
+    "Zoom": {
+      "In": "Zoom In",
+      "Out": "Zoom Out",
+      "Reset": "Reset View"
+    },
+    "Placeholder": {
+      "Title": "Map image not loaded",
+      "HintGM": "Select a map image (.webp, .jpg, .png) using FilePicker.",
+      "HintPlayer": "The GM has not assigned an image for this map tab yet.",
+      "SelectBtn": "Choose Map Image"
+    },
+    "Settings": {
+      "DrakkenheimDayName": "Map: Drakkenheim (Day)",
+      "DrakkenheimDayHint": "Path to the daytime Drakkenheim city map image.",
+      "DrakkenheimNightName": "Map: Drakkenheim (Night, optional)",
+      "DrakkenheimNightHint": "If left blank or missing, an atmospheric night filter is applied automatically.",
+      "EmberwoodName": "Map: Emberwood Village",
+      "EmberwoodHint": "Path to the Emberwood social hub map.",
+      "OutskirtsName": "Map: Outskirts",
+      "OutskirtsHint": "Path to the surrounding region map.",
+      "AllowPlayerPinsName": "Allow players to place pins",
+      "AllowPlayerPinsHint": "Players can add, edit, move, and delete their own map pins.",
+      "AllowSharedNotesName": "Shared party pin notes",
+      "AllowSharedNotesHint": "Allows players to append notes to teammates' revealed pins.",
+      "AllowPlayerRoutesName": "Allow players to draw routes",
+      "AllowPlayerRoutesHint": "Players can draw raid routes and erase their own lines.",
+      "AnnounceRevealName": "Announce revealed pins in chat",
+      "AnnounceRevealHint": "Posts a short notification in chat when the GM reveals a hidden pin.",
+      "ShowFloatingName": "Show floating Map button",
+      "ShowFloatingHint": "If disabled, the map remains accessible via Scene Controls on the left.",
+      "ImagesMenuName": "Map Image Configuration",
+      "ImagesMenuLabel": "Configure Map Files",
+      "ImagesMenuHint": "Quickly pick all 4 map images via Foundry FilePicker.",
+      "BackupMenuName": "Export / Import Map Data (JSON)",
+      "BackupMenuLabel": "Open Export / Import",
+      "BackupMenuHint": "Backup or restore all pins, routes, haze masks, and party markers."
+    }
+  }
+}

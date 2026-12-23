@@ -1,0 +1,271 @@
+<div class="dm-shell" data-role="map-shell">
+  <!-- Декоративная верхняя планка свитка -->
+  <div class="dm-scroll-roller dm-roller-top"></div>
+
+  <!-- Верхняя панель вкладок, времени суток, слоёв и системных кнопок -->
+  <header class="dm-topbar">
+    <div class="dm-tabs" role="tablist">
+      {{#each tabs}}
+      <button type="button"
+              class="dm-tab {{#if this.active}}is-active{{/if}}"
+              data-action="switch-tab"
+              data-tab="{{this.id}}"
+              title="{{this.subtitle}}">
+        <i class="{{this.icon}}"></i>
+        <span>{{this.name}}</span>
+      </button>
+      {{/each}}
+    </div>
+
+    <!-- Режим День / Ночь (только для Драккенхейма) -->
+    <div class="dm-time-wrap" data-role="time-wrap">
+      {{#if isGM}}
+      <div class="dm-segmented" title="Переключение режима День / Ночной рейд (синхронизируется всем игрокам)">
+        <button type="button" class="dm-seg-btn" data-action="set-time" data-time="day">
+          <i class="fa-solid fa-sun"></i> День
+        </button>
+        <button type="button" class="dm-seg-btn" data-action="set-time" data-time="night">
+          <i class="fa-solid fa-moon"></i> Ночь
+        </button>
+      </div>
+      {{else}}
+      <div class="dm-time-badge" data-role="time-badge">
+        <i class="fa-solid fa-sun"></i> <span>День</span>
+      </div>
+      {{/if}}
+    </div>
+
+    <!-- Панель видимости слоёв -->
+    <div class="dm-layers">
+      <label class="dm-layer-chk" title="Показать/скрыть пины">
+        <input type="checkbox" data-layer="pins" checked>
+        <span>Пины</span>
+      </label>
+      <label class="dm-layer-chk" title="Показать/скрыть нарисованные маршруты">
+        <input type="checkbox" data-layer="routes" checked>
+        <span>Маршруты</span>
+      </label>
+      <label class="dm-layer-chk" data-role="layer-haze-wrap" title="Показать/скрыть слой Дымки">
+        <input type="checkbox" data-layer="haze" checked>
+        <span>Дымка</span>
+      </label>
+      <label class="dm-layer-chk" title="Показать/скрыть маркер отряда">
+        <input type="checkbox" data-layer="party" checked>
+        <span>Отряд</span>
+      </label>
+    </div>
+
+    {{#if isGM}}
+    <div class="dm-gm-top-actions">
+      <button type="button" class="dm-top-btn" data-action="toggle-party-placed" data-role="btn-party-placed" title="Поставить / убрать маркер позиции отряда на этой карте">
+        <i class="fa-solid fa-flag"></i> <span>Отряд</span>
+      </button>
+      <button type="button" class="dm-top-btn" data-action="toggle-party-vis" data-role="btn-party-vis" title="Скрыть / показать позицию отряда игрокам">
+        <i class="fa-solid fa-eye"></i>
+      </button>
+      <button type="button" class="dm-top-btn" data-action="open-images" title="Настройка изображений карт (FilePicker)">
+        <i class="fa-solid fa-image"></i> <span>Карты</span>
+      </button>
+      <button type="button" class="dm-top-btn" data-action="open-backup" title="Экспорт / Импорт данных карты (JSON)">
+        <i class="fa-solid fa-file-code"></i>
+      </button>
+    </div>
+    {{/if}}
+  </header>
+
+  <!-- Панель тактических инструментов -->
+  <div class="dm-toolbar">
+    <div class="dm-tool-group">
+      <button type="button" class="dm-tool-btn is-active" data-tool="view" title="Просмотр и панорамирование (перетаскивание левой кнопкой)">
+        <i class="fa-solid fa-hand"></i> <span>Просмотр</span>
+      </button>
+      {{#if canPlacePins}}
+      <button type="button" class="dm-tool-btn" data-tool="pin" title="Кликните по карте, чтобы поставить пин">
+        <i class="fa-solid fa-map-pin"></i> <span>Поставить пин</span>
+      </button>
+      {{/if}}
+      {{#if canDrawRoutes}}
+      <button type="button" class="dm-tool-btn" data-tool="route" title="Рисование маршрутов рейда и эвакуации">
+        <i class="fa-solid fa-route"></i> <span>Маршрут / Рисование</span>
+      </button>
+      {{/if}}
+      {{#if isGM}}
+      <button type="button" class="dm-tool-btn" data-tool="haze" data-role="btn-tool-haze" title="Рисование зон Обычной и Густой Дымки (только ГМ)">
+        <i class="fa-solid fa-smog"></i> <span>Слой Дымки</span>
+      </button>
+      <button type="button" class="dm-tool-btn dm-lib-toggle" data-action="toggle-library" data-role="btn-library" title="Быстрая библиотека из 21 канонической локации Драккенхейма">
+        <i class="fa-solid fa-book-atlas"></i> <span>Локации (21)</span>
+      </button>
+      {{/if}}
+    </div>
+
+    <!-- Подпанель инструментов: МАРШРУТЫ -->
+    <div class="dm-subbar hidden" data-role="subbar-route">
+      <div class="dm-sub-seg">
+        <button type="button" class="dm-sub-btn is-active" data-route-tool="freehand" title="Свободная линия (карандаш)">
+          <i class="fa-solid fa-pencil"></i> Карандаш
+        </button>
+        <button type="button" class="dm-sub-btn" data-route-tool="polyline" title="Ломаная по точкам (двойной клик / ПКМ / Enter — завершить)">
+          <i class="fa-solid fa-draw-polygon"></i> Ломаная
+        </button>
+        <button type="button" class="dm-sub-btn" data-route-tool="erase" title="Кликните по линии, чтобы удалить её">
+          <i class="fa-solid fa-eraser"></i> Ластик
+        </button>
+      </div>
+
+      <div class="dm-poly-actions hidden" data-role="poly-actions">
+        <button type="button" class="dm-sub-btn is-ok" data-action="poly-finish"><i class="fa-solid fa-check"></i> Завершить</button>
+        <button type="button" class="dm-sub-btn is-danger" data-action="poly-cancel"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="dm-swatches">
+        {{#each routeColors}}
+        <button type="button"
+                class="dm-swatch {{#if @first}}is-active{{/if}}"
+                data-route-color="{{this.hex}}"
+                style="background:{{this.hex}};"
+                title="{{this.label}}"></button>
+        {{/each}}
+      </div>
+
+      <div class="dm-sub-seg">
+        {{#each routeWidths}}
+        <button type="button"
+                class="dm-sub-btn {{#if this.default}}is-active{{/if}}"
+                data-route-width="{{this.px}}"
+                title="Толщина: {{this.label}}">{{this.label}}</button>
+        {{/each}}
+      </div>
+
+      <button type="button" class="dm-sub-btn is-danger" data-action="clear-my-routes" title="Удалить все ваши линии на этой карте">
+        <i class="fa-solid fa-broom"></i> Очистить свои
+      </button>
+      {{#if isGM}}
+      <button type="button" class="dm-sub-btn is-danger" data-action="clear-all-routes" title="Очистить весь слой маршрутов на этой карте">
+        <i class="fa-solid fa-trash"></i> Все маршруты
+      </button>
+      {{/if}}
+    </div>
+
+    <!-- Подпанель инструментов: ДЫМКА (ТОЛЬКО ГМ) -->
+    {{#if isGM}}
+    <div class="dm-subbar hidden" data-role="subbar-haze">
+      <div class="dm-sub-seg">
+        <button type="button" class="dm-sub-btn is-active" data-haze-brush="normal" title="Обычная Дымка (полупрозрачная сиреневая)">
+          <span class="dm-haze-dot dot-normal"></span> Обычная Дымка
+        </button>
+        <button type="button" class="dm-sub-btn" data-haze-brush="deep" title="Густая Дымка (плотная октариново-пурпурная)">
+          <span class="dm-haze-dot dot-deep"></span> Густая Дымка
+        </button>
+        <button type="button" class="dm-sub-btn" data-haze-brush="erase" title="Стереть Дымку">
+          <i class="fa-solid fa-eraser"></i> Ластик
+        </button>
+      </div>
+
+      <label class="dm-slider-wrap" title="Размер кисти (от квартала до целого района)">
+        <span>Кисть:</span>
+        <input type="range" min="15" max="140" value="45" data-role="haze-size">
+      </label>
+
+      <button type="button" class="dm-sub-btn" data-action="haze-undo" title="Отменить последний штрих">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+      <button type="button" class="dm-sub-btn is-danger" data-action="haze-clear" title="Очистить текущую маску Дымки (Дня или Ночи)">
+        <i class="fa-solid fa-trash"></i> Очистить
+      </button>
+      <button type="button" class="dm-sub-btn is-octarine" data-action="haze-sync" title="Применить и принудительно синхронизировать маску всем игрокам">
+        <i class="fa-solid fa-arrows-rotate"></i> Синхронизировать
+      </button>
+    </div>
+    {{/if}}
+  </div>
+
+  <!-- Баннер режима постановки из библиотеки локаций -->
+  <div class="dm-place-banner hidden" data-role="place-banner">
+    <i class="fa-solid fa-crosshairs"></i>
+    <span data-role="place-banner-text">Кликните по карте, чтобы разместить локацию</span>
+    <button type="button" class="dm-sub-btn" data-action="cancel-library-place">Отмена (Esc)</button>
+  </div>
+
+  <!-- Основная рабочая область (Холст + Правый выдвижной список локаций ГМа) -->
+  <div class="dm-body">
+    <div class="dm-viewport" data-role="viewport">
+      <!-- Заглушка, если картинка не найдена -->
+      <div class="dm-placeholder hidden" data-role="placeholder">
+        <div class="dm-ph-crest"><i class="fa-solid fa-map"></i></div>
+        <h3>Изображение карты не загружено</h3>
+        <p class="dm-ph-path" data-role="placeholder-path"></p>
+        {{#if isGM}}
+        <p class="dm-muted">Выберите файл карты (.webp, .jpg, .png) через стандартный FilePicker Foundry.</p>
+        <button type="button" class="dm-btn btn-gold" data-action="pick-current-image">
+          <i class="fa-solid fa-folder-open"></i> Выбрать изображение карты
+        </button>
+        {{else}}
+        <p class="dm-muted">Мастер ещё не подключил изображение для этой вкладки.</p>
+        {{/if}}
+      </div>
+
+      <!-- Масштабируемая сцена карты -->
+      <div class="dm-stage hidden" data-role="stage">
+        <img class="dm-map-img" data-role="map-img" alt="Тактическая карта" draggable="false">
+        <div class="dm-night-tint" data-role="night-tint"></div>
+        <canvas class="dm-canvas dm-haze-canvas" data-role="haze-canvas"></canvas>
+        <canvas class="dm-canvas dm-route-canvas" data-role="route-canvas"></canvas>
+        <div class="dm-pins-layer" data-role="pins-layer"></div>
+        <div class="dm-party-layer" data-role="party-layer"></div>
+      </div>
+
+      <!-- Предпросмотр кисти Дымки -->
+      <div class="dm-brush-cursor hidden" data-role="brush-cursor"></div>
+
+      <!-- Карточка просмотра пина (всплывает по клику на пин) -->
+      <div class="dm-pin-card hidden" data-role="pin-card"></div>
+
+      <!-- Легенда Дымки (внизу слева на Драккенхейме) -->
+      <div class="dm-legend" data-role="haze-legend">
+        <span><i class="dm-haze-dot dot-normal"></i> Обычная Дымка</span>
+        <span><i class="dm-haze-dot dot-deep"></i> Густая Дымка</span>
+        <span class="dm-coords" data-role="coords-label">X: 50% • Y: 50%</span>
+      </div>
+
+      <!-- Контролы зума (внизу справа) -->
+      <div class="dm-zoom-bar">
+        <button type="button" class="dm-z-btn" data-action="zoom-out" title="Отдалить (−)"><i class="fa-solid fa-minus"></i></button>
+        <span class="dm-z-label" data-role="zoom-label">100%</span>
+        <button type="button" class="dm-z-btn" data-action="zoom-in" title="Приблизить (+)"><i class="fa-solid fa-plus"></i></button>
+        <button type="button" class="dm-z-btn is-reset" data-action="zoom-reset" title="Сбросить вид"><i class="fa-solid fa-expand"></i></button>
+      </div>
+    </div>
+
+    <!-- Выдвижная панель «Быстрая библиотека локаций (21)» — только для ГМа -->
+    {{#if isGM}}
+    <aside class="dm-library-drawer hidden" data-role="library-drawer">
+      <div class="dm-lib-head">
+        <div>
+          <strong>Локации Драккенхейма</strong>
+          <div class="dm-muted">Перетащите на карту или кликните</div>
+        </div>
+        <button type="button" class="dm-icon-btn" data-action="toggle-library"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="dm-lib-search-wrap">
+        <input type="search" class="dm-lib-search" data-role="lib-search" placeholder="Поиск локации...">
+      </div>
+      <div class="dm-lib-list" data-role="lib-list">
+        {{#each canonicalLocations}}
+        <div class="dm-lib-item" draggable="true" data-loc-id="{{this.id}}" title="Перетащите на карту или кликните для размещения (ставится скрытым пином)">
+          <span class="dm-lib-ico" style="color:{{this.colorHex}};"><i class="{{this.iconCls}}"></i></span>
+          <div class="dm-lib-meta">
+            <div class="dm-lib-name">{{this.name}}</div>
+            <div class="dm-lib-zone">{{this.zone}}</div>
+          </div>
+          <i class="fa-solid fa-plus dm-lib-add"></i>
+        </div>
+        {{/each}}
+      </div>
+    </aside>
+    {{/if}}
+  </div>
+
+  <!-- Декоративная нижняя планка свитка -->
+  <div class="dm-scroll-roller dm-roller-bottom"></div>
+</div>

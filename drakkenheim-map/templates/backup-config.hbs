@@ -1,0 +1,21 @@
+<div class="dm-dialog-wrap">
+  <p class="dm-muted" style="margin-top:0;">
+    Экспортируйте или импортируйте все пины, маршруты, маски Дымки (День/Ночь) и позиции отряда в формате JSON.
+  </p>
+  <div class="dm-cfg-actions">
+    <button type="button" class="dm-btn btn-gold" data-action="download"><i class="fa-solid fa-download"></i> Скачать .json</button>
+    <button type="button" class="dm-btn btn-octarine" data-action="copy"><i class="fa-solid fa-copy"></i> Копировать JSON</button>
+    <label class="dm-btn btn-subtle dm-file-btn">
+      <i class="fa-solid fa-upload"></i> Загрузить файл
+      <input type="file" accept=".json,application/json" data-action="upload" hidden>
+    </label>
+  </div>
+  <textarea class="dm-json-area" name="jsonText" rows="15">{{jsonPretty}}</textarea>
+  <div class="dm-dialog-foot space-between">
+    <button type="button" class="dm-btn btn-danger" data-action="reset"><i class="fa-solid fa-rotate-left"></i> Сбросить карту</button>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="dm-btn btn-subtle" data-action="cancel">Закрыть</button>
+      <button type="button" class="dm-btn btn-ok" data-action="import"><i class="fa-solid fa-file-import"></i> Импортировать</button>
+    </div>
+  </div>
+</div>

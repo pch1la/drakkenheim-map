@@ -1,0 +1,37 @@
+{
+  "id": "drakkenheim-map",
+  "title": "Drakkenheim Tactical Map — Тактическая карта",
+  "description": "Интерактивная тактическая карта-планшет для Dungeons of Drakkenheim (Foundry v14): 3 вкладки карт с FilePicker, зум и панорамирование, пины игроков и скрытые пины ГМа с библиотекой 21 локации, рисование маршрутов рейда, режим День/Ночь и рисуемый слой Дымки с синхронизацией в реальном времени.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "socket": true,
+  "authors": [
+    {
+      "name": "Custom GM Module"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/tactical-map.css"
+  ],
+  "languages": [
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/pch1la/drakkenheim-map",
+  "manifest": "https://raw.githubusercontent.com/pch1la/drakkenheim-map/main/drakkenheim-map/module.json",
+  "download": "https://github.com/pch1la/drakkenheim-map/releases/download/v1.0.0/drakkenheim-map.zip"
+}

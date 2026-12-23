@@ -1,0 +1,65 @@
+<div class="dm-dialog-wrap">
+  <div class="dm-form-row">
+    <label>Название метки</label>
+    <input type="text" name="title" value="{{pin.title}}" placeholder="Напр.: Заколоченная аптека, Лаз в канализацию..." {{#unless canEditCore}}disabled{{/unless}}>
+  </div>
+
+  {{#if canEditCore}}
+  <div class="dm-form-row">
+    <label>Иконка / категория</label>
+    <div class="dm-icon-picker">
+      {{#each icons}}
+      <button type="button"
+              class="dm-pick-icon {{#if this.selected}}is-active{{/if}}"
+              data-pick-icon="{{this.id}}"
+              title="{{this.label}}">
+        <i class="{{this.icon}}"></i>
+      </button>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="dm-form-row">
+    <label>Цвет метки</label>
+    <div class="dm-color-picker">
+      {{#each colors}}
+      <button type="button"
+              class="dm-pick-color {{#if this.selected}}is-active{{/if}}"
+              data-pick-color="{{this.id}}"
+              style="background:{{this.hex}};"
+              title="{{this.label}}"></button>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+
+  <div class="dm-form-row">
+    <label>{{#if isGM}}Публичное описание (видят игроки, когда пин открыт){{else}}Заметки и сведения{{/if}}</label>
+    <textarea name="publicNotes" rows="4" placeholder="Что там видели, какие слухи узнали, кто там живёт...">{{pin.publicNotes}}</textarea>
+  </div>
+
+  {{#if isGM}}
+  <div class="dm-form-row">
+    <label class="dm-gm-secret-label"><i class="fa-solid fa-user-secret"></i> Секретные заметки ГМа (видны ТОЛЬКО Мастеру)</label>
+    <textarea name="gmNotes" rows="3" placeholder="Кто босс, какой лут, секрет фракции, засада...">{{pin.gmNotes}}</textarea>
+  </div>
+
+  <div class="dm-form-checks">
+    <label class="dm-chk-row">
+      <input type="checkbox" name="hidden" {{#if pin.hidden}}checked{{/if}}>
+      <span><i class="fa-solid fa-eye-slash"></i> Скрытый пин (невидим для игроков)</span>
+    </label>
+    <label class="dm-chk-row">
+      <input type="checkbox" name="announce" {{#if defaultAnnounce}}checked{{/if}}>
+      <span><i class="fa-solid fa-bullhorn"></i> Уведомить в чат при открытии игрокам</span>
+    </label>
+  </div>
+  {{/if}}
+
+  <div class="dm-dialog-foot">
+    <button type="button" class="dm-btn btn-subtle" data-action="cancel">Отмена</button>
+    <button type="button" class="dm-btn btn-gold" data-action="save">
+      <i class="fa-solid fa-floppy-disk"></i> Сохранить метку
+    </button>
+  </div>
+</div>
