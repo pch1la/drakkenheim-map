@@ -40,6 +40,7 @@ import {
 
 const MIN_ZOOM = 0.5;
 const BASE_STAGE_W = 1200;
+const HUD_OVERLAY_SELECTOR = ".dm-pin-card, .dm-region-card, .dm-search-panel, .dm-zoom-bar, .dm-placeholder, .dm-ruler-hud, .dm-legend";
 
 export class MapViewportController {
   constructor(app, rootEl) {
@@ -389,6 +390,7 @@ export class MapViewportController {
 
     vp.addEventListener("wheel", (e) => {
       if (!this.hasLoadedImage) return;
+      if (e.target.closest?.(HUD_OVERLAY_SELECTOR)) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.15 : (1 / 1.15);
       this.zoomBy(factor, e.clientX, e.clientY);
@@ -396,6 +398,8 @@ export class MapViewportController {
 
     vp.addEventListener("pointerdown", async (e) => {
       if (!this.hasLoadedImage) return;
+      // Не перехватываем клики внутри плавающих карточек пина/региона, поиска и панели зума
+      if (e.target.closest?.(HUD_OVERLAY_SELECTOR)) return;
 
       this._cancelFly();
       const tool = this.app.activeTool;
@@ -475,7 +479,9 @@ export class MapViewportController {
         this._panning = true;
         this._panMoved = false;
         this._panButton = e.button;
-        this._panClickedRegionId = (e.button === 0 && clickedRegEl) ? clickedRegEl.dataset.regionId : null;
+        this._panClickedRegionId = (e.button === 0 && clickedRegEl)
+          ? (clickedRegEl.getAttribute?.("data-region-id") || clickedRegEl.dataset?.regionId || null)
+          : null;
         this._panStart = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty };
         vp.classList.add("is-panning");
         vp.setPointerCapture(e.pointerId);
@@ -632,7 +638,7 @@ export class MapViewportController {
       if (this._panning) {
         const dx = e.clientX - this._panStart.x;
         const dy = e.clientY - this._panStart.y;
-        if (Math.hypot(dx, dy) > 4) this._panMoved = true;
+        if (Math.hypot(dx, dy) > 6) this._panMoved = true;
         this.tx = this._panStart.tx + dx;
         this.ty = this._panStart.ty + dy;
         this._applyTransform(false);
@@ -669,10 +675,25 @@ export class MapViewportController {
         return;
       }
 
+      // Если курсор над плавающей карточкой/поиском (не в процессе перетаскивания), не подсвечиваем карту под ними
+      if (
+        !this._drawingRoute && !this._paintingHaze && !this._draftRegionPoints.length &&
+        e.target.closest?.(HUD_OVERLAY_SELECTOR)
+      ) {
+        this.brushCursorEl.classList.add("hidden");
+        if (this._hoverRegionId) {
+          this._hoverRegionId = null;
+          this.renderRegions();
+        }
+        return;
+      }
+
       // Подсветка региона при наведении
       if ((this.app.activeTool === "view" || this.app.activeTool === "region") && MAP_TAB_MAP[this.app.activeTab]?.supportsRegions) {
         const hoverPoly = e.target.closest?.("[data-region-id]");
-        const nextHoverId = hoverPoly ? hoverPoly.dataset.regionId : null;
+        const nextHoverId = hoverPoly
+          ? (hoverPoly.getAttribute?.("data-region-id") || hoverPoly.dataset?.regionId || null)
+          : null;
         if (nextHoverId !== this._hoverRegionId) {
           this._hoverRegionId = nextHoverId;
           this.renderRegions();
@@ -842,6 +863,7 @@ export class MapViewportController {
     });
 
     vp.addEventListener("dblclick", async (e) => {
+      if (e.target.closest?.(HUD_OVERLAY_SELECTOR)) return;
       if (this._draftRegionPoints.length >= 3) {
         e.preventDefault();
         // Убираем дублирующуюся точку от второго клика dblclick
