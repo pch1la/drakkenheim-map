@@ -1,5 +1,5 @@
 /**
- * Drakkenheim Tactical Map — Точка входа, настройки модуля (FilePicker + права),
+ * Drakkenheim Tactical Map v2.0 — Точка входа, настройки модуля (FilePicker + права),
  * кнопка на Scene Controls, плавающий медальон карты и публичное API.
  */
 
@@ -9,7 +9,8 @@ import {
   registerMapSocket,
   onMapStateChanged,
   notifyMapStateChanged,
-  dispatchMapAction
+  dispatchMapAction,
+  emitMapPing
 } from "./state-manager.mjs";
 import {
   DrakkenheimMapApp,
@@ -126,7 +127,7 @@ Hooks.once("init", () => {
     updateFloatingWidget();
   };
 
-  // Скрытое world-level хранилище всех данных карты
+  // Скрытое world-level хранилище всех данных карты (сохраняет ключ из v1!)
   game.settings.register(MODULE_ID, "mapState", {
     scope: "world",
     config: false,
@@ -208,6 +209,16 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: true,
+    onChange: onStateOrPathChange
+  });
+
+  game.settings.register(MODULE_ID, "allowPlayerRegions", {
+    name: "DRAKKENHEIM_MAP.Settings.AllowPlayerRegionsName",
+    hint: "DRAKKENHEIM_MAP.Settings.AllowPlayerRegionsHint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
     onChange: onStateOrPathChange
   });
 
@@ -300,6 +311,7 @@ Hooks.once("ready", () => {
       openImagesConfig: () => new MapImagesConfigApp().render({ force: true }),
       openBackup: () => new MapBackupConfigApp().render({ force: true }),
       setTimeMode: (mode) => dispatchMapAction("setTimeMode", { mode }),
+      ping: (tabId, x, y) => emitMapPing({ tabId: tabId || "drakkenheim", x, y }),
       getState: () => getMapState()
     };
   }

@@ -1,0 +1,126 @@
+<div class="dm-dialog-wrap dm-region-dialog-wrap">
+  <div class="dm-form-grid-2">
+    <div class="dm-form-row">
+      <label>Название региона / квартала</label>
+      <input type="text" name="name" value="{{region.name}}" placeholder="Напр.: Аптечный квартал, Средний район..." {{#unless canEditCore}}disabled{{/unless}}>
+    </div>
+    <div class="dm-form-row">
+      <label>Зона (подпись)</label>
+      <input type="text" name="zone" value="{{region.zone}}" placeholder="Внешний / Внутренний город..." {{#unless canEditCore}}disabled{{/unless}}>
+    </div>
+  </div>
+
+  {{#if canEditCore}}
+  <div class="dm-form-grid-3">
+    <div class="dm-form-row">
+      <label>Статус разведки</label>
+      <select name="status">
+        {{#each statuses}}
+        <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="dm-form-row">
+      <label>Контроль фракции</label>
+      <select name="faction">
+        {{#each factions}}
+        <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="dm-form-row">
+      <label>Уровень Дымки</label>
+      <select name="hazeLevel">
+        {{#each hazeLevels}}
+        <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+  </div>
+
+  <div class="dm-form-row">
+    <label>Стиль заливки и прозрачность</label>
+    <div class="dm-fill-controls">
+      <div class="dm-fill-styles">
+        {{#each fillStyles}}
+        <button type="button"
+                class="dm-fill-btn {{#if this.selected}}is-active{{/if}}"
+                data-pick-fill="{{this.id}}"
+                title="{{this.label}}">
+          <i class="{{this.icon}}"></i> <span>{{this.label}}</span>
+        </button>
+        {{/each}}
+      </div>
+      <label class="dm-opacity-wrap" title="Прозрачность заливки региона">
+        <span data-role="opacity-label">{{opacityPercent}}%</span>
+        <input type="range" name="fillOpacity" min="6" max="58" value="{{opacityPercent}}">
+      </label>
+    </div>
+  </div>
+
+  <div class="dm-form-row">
+    <label>Свой цвет региона (режим «Свой цвет»)</label>
+    <div class="dm-color-picker dm-reg-color-row">
+      {{#each colors}}
+      <button type="button"
+              class="dm-pick-color {{#if this.selected}}is-active{{/if}}"
+              data-pick-color="{{this.hex}}"
+              style="background:{{this.hex}};"
+              title="{{this.label}}"></button>
+      {{/each}}
+      <input type="color" name="customColor" value="{{region.color}}" class="dm-native-color" title="Выбрать произвольный цвет">
+    </div>
+  </div>
+
+  <div class="dm-form-row">
+    <label>Ресурсы и добыча (для быстрого фильтра на карте)</label>
+    <div class="dm-res-chip-grid">
+      {{#each resources}}
+      <button type="button"
+              class="dm-res-chip {{#if this.selected}}is-active{{/if}}"
+              data-toggle-resource="{{this.id}}"
+              style="--res-color:{{this.hex}};"
+              title="{{this.label}}">
+        <i class="{{this.icon}}"></i>
+        <span>{{this.short}}</span>
+      </button>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="dm-form-row">
+    <label>Свои теги добычи (через запятую)</label>
+    <input type="text" name="customResources" value="{{customResourcesText}}" placeholder="Напр.: Бинты, Схрон контрабандистов, Книги, Патроны...">
+  </div>
+  {{/if}}
+
+  <div class="dm-form-row">
+    <label>{{#if isGM}}Публичные разведданные (видят игроки){{else}}Заметки и разведданные отряда{{/if}}</label>
+    <textarea name="publicNotes" rows="3" placeholder="Что нашли в этом районе, где остались медикаменты или припасы, кого видели...">{{region.publicNotes}}</textarea>
+  </div>
+
+  {{#if isGM}}
+  <div class="dm-form-row">
+    <label class="dm-gm-secret-label"><i class="fa-solid fa-user-secret"></i> Секретные заметки ГМа (видны ТОЛЬКО Мастеру)</label>
+    <textarea name="gmNotes" rows="3" placeholder="Засады, случайные встречи, скрытый лут, интриги фракций...">{{region.gmNotes}}</textarea>
+  </div>
+
+  <div class="dm-form-checks">
+    <label class="dm-chk-row">
+      <input type="checkbox" name="hidden" {{#if region.hidden}}checked{{/if}}>
+      <span><i class="fa-solid fa-eye-slash"></i> Скрытый регион (невидим для игроков)</span>
+    </label>
+    <label class="dm-chk-row">
+      <input type="checkbox" name="announce" {{#if defaultAnnounce}}checked{{/if}}>
+      <span><i class="fa-solid fa-bullhorn"></i> Уведомить в чат при открытии игрокам</span>
+    </label>
+  </div>
+  {{/if}}
+
+  <div class="dm-dialog-foot">
+    <button type="button" class="dm-btn btn-subtle" data-action="cancel">Отмена</button>
+    <button type="button" class="dm-btn btn-gold" data-action="save">
+      <i class="fa-solid fa-floppy-disk"></i> Сохранить регион
+    </button>
+  </div>
+</div>

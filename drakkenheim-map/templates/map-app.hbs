@@ -1,5 +1,5 @@
 <div class="dm-shell" data-role="map-shell">
-  <!-- Декоративная верхняя планка свитка -->
+  <!-- Декоративная верхняя латунная планка свитка -->
   <div class="dm-scroll-roller dm-roller-top"></div>
 
   <!-- Верхняя панель вкладок, времени суток, слоёв и системных кнопок -->
@@ -37,6 +37,10 @@
 
     <!-- Панель видимости слоёв -->
     <div class="dm-layers">
+      <label class="dm-layer-chk" data-role="layer-regions-wrap" title="Показать/скрыть слой регионов Драккенхейма">
+        <input type="checkbox" data-layer="regions" checked>
+        <span>Регионы</span>
+      </label>
       <label class="dm-layer-chk" title="Показать/скрыть пины">
         <input type="checkbox" data-layer="pins" checked>
         <span>Пины</span>
@@ -76,27 +80,131 @@
   <!-- Панель тактических инструментов -->
   <div class="dm-toolbar">
     <div class="dm-tool-group">
-      <button type="button" class="dm-tool-btn is-active" data-tool="view" title="Просмотр и панорамирование (перетаскивание левой кнопкой)">
+      <button type="button" class="dm-tool-btn is-active" data-tool="view" title="Просмотр, клик по пинам/регионам и панорамирование (Shift + ЛКМ — пинг)">
         <i class="fa-solid fa-hand"></i> <span>Просмотр</span>
+      </button>
+      <button type="button" class="dm-tool-btn" data-tool="ruler" title="Линейка: измерение расстояния и времени пути по точкам (ПКМ / двойной клик — зафиксировать, Esc — сбросить)">
+        <i class="fa-solid fa-ruler-combined"></i> <span>Линейка</span>
       </button>
       {{#if canPlacePins}}
       <button type="button" class="dm-tool-btn" data-tool="pin" title="Кликните по карте, чтобы поставить пин">
-        <i class="fa-solid fa-map-pin"></i> <span>Поставить пин</span>
+        <i class="fa-solid fa-map-pin"></i> <span>Пин</span>
       </button>
       {{/if}}
       {{#if canDrawRoutes}}
-      <button type="button" class="dm-tool-btn" data-tool="route" title="Рисование маршрутов рейда и эвакуации">
-        <i class="fa-solid fa-route"></i> <span>Маршрут / Рисование</span>
+      <button type="button" class="dm-tool-btn" data-tool="route" title="Рисование векторных маршрутов рейда и эвакуации">
+        <i class="fa-solid fa-route"></i> <span>Маршруты</span>
+      </button>
+      {{/if}}
+      {{#if canEditRegions}}
+      <button type="button" class="dm-tool-btn" data-tool="region" data-role="btn-tool-region" title="Геометрическое создание и правка регионов Драккенхейма (по точкам)">
+        <i class="fa-solid fa-draw-polygon"></i> <span>Регионы</span>
       </button>
       {{/if}}
       {{#if isGM}}
       <button type="button" class="dm-tool-btn" data-tool="haze" data-role="btn-tool-haze" title="Рисование зон Обычной и Густой Дымки (только ГМ)">
-        <i class="fa-solid fa-smog"></i> <span>Слой Дымки</span>
-      </button>
-      <button type="button" class="dm-tool-btn dm-lib-toggle" data-action="toggle-library" data-role="btn-library" title="Быстрая библиотека из 21 канонической локации Драккенхейма">
-        <i class="fa-solid fa-book-atlas"></i> <span>Локации (21)</span>
+        <i class="fa-solid fa-smog"></i> <span>Дымка</span>
       </button>
       {{/if}}
+
+      <button type="button" class="dm-tool-btn dm-search-toggle" data-action="toggle-search" data-role="btn-search" title="Поиск по пинам, регионам и фильтр добычи (Ctrl+F)">
+        <i class="fa-solid fa-magnifying-glass"></i> <span>Поиск и фильтр</span>
+      </button>
+
+      <div class="dm-active-filter-pill hidden" data-role="active-filter-pill">
+        <span data-role="active-filter-label"></span>
+        <button type="button" class="dm-afp-clear" data-action="clear-resource-filter" title="Сбросить фильтр ресурсов">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      {{#if isGM}}
+      <button type="button" class="dm-tool-btn dm-lib-toggle" data-action="toggle-library" data-role="btn-library" title="Библиотека 26 канонических локаций Драккенхейма (8 стартовых)">
+        <i class="fa-solid fa-book-atlas"></i> <span>Локации (26)</span>
+      </button>
+      {{/if}}
+    </div>
+
+    <!-- Подпанель инструментов: РЕГИОНЫ (ТОЛЬКО ДРАККЕНХЕЙМ) -->
+    <div class="dm-subbar hidden" data-role="subbar-region">
+      <div class="dm-sub-seg" title="Режим работы с геометрией регионов">
+        <button type="button" class="dm-sub-btn is-active" data-region-tool="draw" title="Кликайте по углам (3–4+ точек), чтобы построить полигон региона. Клик по 1-й точке / ПКМ / 2×клик / Enter — замкнуть">
+          <i class="fa-solid fa-vector-square"></i> Новый по точкам
+        </button>
+        <button type="button" class="dm-sub-btn" data-region-tool="edit" title="Кликните по любому региону, чтобы двигать углы, добавлять новые (+) или удалять угол (ПКМ)">
+          <i class="fa-solid fa-pen-to-square"></i> Править углы
+        </button>
+      </div>
+
+      <div class="dm-poly-actions hidden" data-role="region-draft-actions">
+        <span class="dm-muted" data-role="region-draft-count">Точек: 0</span>
+        <button type="button" class="dm-sub-btn is-ok" data-action="region-draft-finish" title="Замкнуть полигон и настроить регион (Enter / ПКМ)">
+          <i class="fa-solid fa-check"></i> Замкнуть
+        </button>
+        <button type="button" class="dm-sub-btn is-danger" data-action="region-draft-cancel" title="Отменить построение (Esc)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="dm-poly-actions hidden" data-role="region-edit-actions">
+        <span class="dm-edit-hint"><i class="fa-solid fa-arrows-up-down-left-right"></i> Тяните углы • «+» добавит угол • ПКМ удалит угол</span>
+        <button type="button" class="dm-sub-btn is-ok" data-action="region-edit-done">
+          <i class="fa-solid fa-check"></i> Готово
+        </button>
+      </div>
+
+      <div class="dm-sub-seg" title="Режим окраски регионов на карте">
+        {{#each regionColorModes}}
+        <button type="button"
+                class="dm-sub-btn {{#if this.default}}is-active{{/if}}"
+                data-region-color-mode="{{this.id}}">{{this.label}}</button>
+        {{/each}}
+      </div>
+
+      {{#if isGM}}
+      <button type="button" class="dm-sub-btn is-octarine" data-action="load-official-regions" title="Загрузить 11 официальных районов карты Драккенхейма (ваши регионы сохранятся)">
+        <i class="fa-solid fa-map-location-dot"></i> Официальные районы (11)
+      </button>
+      {{/if}}
+    </div>
+
+    <!-- Подпанель инструментов: ЛИНЕЙКА -->
+    <div class="dm-subbar hidden" data-role="subbar-ruler">
+      <div class="dm-sub-seg" title="Темп передвижения отряда">
+        {{#each travelPaces}}
+        <button type="button"
+                class="dm-sub-btn {{#if this.default}}is-active{{/if}}"
+                data-ruler-pace="{{this.id}}"
+                title="{{this.hint}}">{{this.label}}</button>
+        {{/each}}
+      </div>
+
+      <label class="dm-layer-chk dm-ruins-chk" title="Завалы, руины или густая Дымка: скорость передвижения снижается вдвое (×0.5)">
+        <input type="checkbox" data-role="ruler-ruins">
+        <span>Руины (×0.5)</span>
+      </label>
+
+      <div class="dm-sub-seg" title="Единицы измерения">
+        <button type="button" class="dm-sub-btn is-active" data-ruler-unit="imperial">Мили / фт</button>
+        <button type="button" class="dm-sub-btn" data-ruler-unit="metric">Км / м</button>
+      </div>
+
+      {{#if isGM}}
+      <label class="dm-scale-wrap" title="Калибровка масштаба: реальная ширина всей текущей картинки карты в милях">
+        <span>Ширина карты (миль):</span>
+        <input type="number" step="0.1" min="0.05" max="5000" value="2.5" data-role="ruler-scale-input">
+        <button type="button" class="dm-sub-btn is-ok" data-action="ruler-save-scale" title="Сохранить масштаб карты для всех игроков">
+          <i class="fa-solid fa-check"></i>
+        </button>
+      </label>
+      {{/if}}
+
+      <button type="button" class="dm-sub-btn is-octarine" data-action="ruler-to-chat" title="Отправить расчёт дистанции и времени пути в чат">
+        <i class="fa-solid fa-comment-dots"></i> В чат
+      </button>
+      <button type="button" class="dm-sub-btn is-danger" data-action="ruler-clear" title="Сбросить замер (Esc)">
+        <i class="fa-solid fa-xmark"></i> Сброс
+      </button>
     </div>
 
     <!-- Подпанель инструментов: МАРШРУТЫ -->
@@ -205,26 +313,75 @@
         {{/if}}
       </div>
 
-      <!-- Масштабируемая сцена карты -->
+      <!-- Масштабируемая сцена карты (с чистыми векторными SVG-слоями!) -->
       <div class="dm-stage hidden" data-role="stage">
         <img class="dm-map-img" data-role="map-img" alt="Тактическая карта" draggable="false">
         <div class="dm-night-tint" data-role="night-tint"></div>
         <canvas class="dm-canvas dm-haze-canvas" data-role="haze-canvas"></canvas>
-        <canvas class="dm-canvas dm-route-canvas" data-role="route-canvas"></canvas>
+        <svg class="dm-svg-layer dm-regions-svg" data-role="regions-svg"></svg>
+        <svg class="dm-svg-layer dm-route-svg" data-role="route-svg"></svg>
+        <svg class="dm-svg-layer dm-ruler-svg" data-role="ruler-svg"></svg>
         <div class="dm-pins-layer" data-role="pins-layer"></div>
         <div class="dm-party-layer" data-role="party-layer"></div>
+        <div class="dm-ping-layer" data-role="ping-layer"></div>
       </div>
 
       <!-- Предпросмотр кисти Дымки -->
       <div class="dm-brush-cursor hidden" data-role="brush-cursor"></div>
 
+      <!-- Плавающий HUD-итог линейки (сверху по центру при замере) -->
+      <div class="dm-ruler-hud hidden" data-role="ruler-hud"></div>
+
+      <!-- Плавающая панель поиска и фильтра ресурсов (Ctrl+F) -->
+      <div class="dm-search-panel hidden" data-role="search-panel">
+        <div class="dm-search-head">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" class="dm-search-input" data-role="search-input" placeholder="Поиск пинов, районов, добычи...">
+          <button type="button" class="dm-icon-btn" data-action="close-search" title="Закрыть (Esc)">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="dm-search-reg-controls" data-role="search-regions-controls">
+          <div class="dm-search-mode-row">
+            <span class="dm-muted">Раскраска:</span>
+            <div class="dm-sub-seg">
+              {{#each regionColorModes}}
+              <button type="button"
+                      class="dm-sub-btn {{#if this.default}}is-active{{/if}}"
+                      data-region-color-mode="{{this.id}}">{{this.label}}</button>
+              {{/each}}
+            </div>
+          </div>
+
+          <div class="dm-filter-chips" data-role="resource-filter-chips">
+            <button type="button" class="dm-filter-chip is-active" data-filter-resource="">Все ресурсы</button>
+            {{#each regionResources}}
+            <button type="button"
+                    class="dm-filter-chip"
+                    data-filter-resource="{{this.id}}"
+                    style="--res-color:{{this.hex}};"
+                    title="Подсветить районы, где есть: {{this.label}}">
+              <i class="{{this.icon}}"></i> {{this.short}}
+            </button>
+            {{/each}}
+          </div>
+        </div>
+
+        <div class="dm-search-results" data-role="search-results"></div>
+      </div>
+
       <!-- Карточка просмотра пина (всплывает по клику на пин) -->
       <div class="dm-pin-card hidden" data-role="pin-card"></div>
 
-      <!-- Легенда Дымки (внизу слева на Драккенхейме) -->
+      <!-- Карточка просмотра региона (всплывает по клику на район) -->
+      <div class="dm-region-card hidden" data-role="region-card"></div>
+
+      <!-- Легенда Дымки и подсказка Пинга -->
       <div class="dm-legend" data-role="haze-legend">
-        <span><i class="dm-haze-dot dot-normal"></i> Обычная Дымка</span>
-        <span><i class="dm-haze-dot dot-deep"></i> Густая Дымка</span>
+        <span class="dm-haze-leg-item"><i class="dm-haze-dot dot-normal"></i> Обычная Дымка</span>
+        <span class="dm-haze-leg-item"><i class="dm-haze-dot dot-deep"></i> Густая Дымка</span>
+        <span class="dm-ping-hint" title="Зажмите Shift и кликните по карте, чтобы показать точку всем игрокам"><i class="fa-solid fa-bullseye"></i> Shift+ЛКМ — пинг</span>
         <span class="dm-coords" data-role="coords-label">X: 50% • Y: 50%</span>
       </div>
 
@@ -237,28 +394,60 @@
       </div>
     </div>
 
-    <!-- Выдвижная панель «Быстрая библиотека локаций (21)» — только для ГМа -->
+    <!-- Выдвижная панель «Канонические локации Драккенхейма (26)» — только для ГМа -->
     {{#if isGM}}
     <aside class="dm-library-drawer hidden" data-role="library-drawer">
       <div class="dm-lib-head">
         <div>
           <strong>Локации Драккенхейма</strong>
-          <div class="dm-muted">Перетащите на карту или кликните</div>
+          <div class="dm-muted">Кнопка «🎯» ставит по книге • клик/drag — вручную</div>
         </div>
         <button type="button" class="dm-icon-btn" data-action="toggle-library"><i class="fa-solid fa-xmark"></i></button>
       </div>
+
+      <div class="dm-lib-toolbar">
+        <div class="dm-sub-seg dm-lib-filter-seg">
+          <button type="button" class="dm-sub-btn is-active" data-lib-filter="all">Все (26)</button>
+          <button type="button" class="dm-sub-btn" data-lib-filter="starters"><i class="fa-solid fa-star"></i> Стартовые (8)</button>
+        </div>
+        <div class="dm-lib-bulk-row">
+          <button type="button" class="dm-sub-btn is-ok" data-action="place-starter-locs" title="Расставить 8 стартовых локаций Внешнего города скрытыми пинами по карте книги (ваши пины не затронутся)">
+            <i class="fa-solid fa-crosshairs"></i> Стартовые (8)
+          </button>
+          <button type="button" class="dm-sub-btn is-octarine" data-action="place-all-locs" title="Расставить все недостающие канонические локации скрытыми пинами">
+            <i class="fa-solid fa-layer-group"></i> Все (26)
+          </button>
+        </div>
+      </div>
+
       <div class="dm-lib-search-wrap">
         <input type="search" class="dm-lib-search" data-role="lib-search" placeholder="Поиск локации...">
       </div>
       <div class="dm-lib-list" data-role="lib-list">
         {{#each canonicalLocations}}
-        <div class="dm-lib-item" draggable="true" data-loc-id="{{this.id}}" title="Перетащите на карту или кликните для размещения (ставится скрытым пином)">
+        <div class="dm-lib-item {{#if this.isStarter}}is-starter{{/if}}"
+             draggable="true"
+             data-loc-id="{{this.id}}"
+             data-is-starter="{{#if this.isStarter}}1{{else}}0{{/if}}"
+             title="Клик или перетаскивание — поставить вручную; кнопка справа — поставить сразу на официальное место">
           <span class="dm-lib-ico" style="color:{{this.colorHex}};"><i class="{{this.iconCls}}"></i></span>
           <div class="dm-lib-meta">
-            <div class="dm-lib-name">{{this.name}}</div>
-            <div class="dm-lib-zone">{{this.zone}}</div>
+            <div class="dm-lib-name">
+              {{this.name}}
+              {{#if this.isStarter}}<span class="dm-lib-starter-tag" title="Стартовая вылазка Внешнего города">★</span>{{/if}}
+            </div>
+            <div class="dm-lib-zone">
+              <span>{{this.zone}}</span>
+              <span class="dm-lib-placed-badge hidden" data-role="lib-placed-badge">На карте</span>
+            </div>
           </div>
-          <i class="fa-solid fa-plus dm-lib-add"></i>
+          <button type="button"
+                  class="dm-lib-snap-btn"
+                  data-action="place-canonical-single"
+                  data-loc-id="{{this.id}}"
+                  title="Поставить скрытым пином на официальную позицию по книге">
+            <i class="fa-solid fa-crosshairs"></i>
+          </button>
         </div>
         {{/each}}
       </div>
@@ -266,6 +455,6 @@
     {{/if}}
   </div>
 
-  <!-- Декоративная нижняя планка свитка -->
+  <!-- Декоративная нижняя латунная планка свитка -->
   <div class="dm-scroll-roller dm-roller-bottom"></div>
 </div>
